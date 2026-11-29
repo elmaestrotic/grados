@@ -309,13 +309,26 @@ body.abierto #musica.hay{display:grid}
   function confeti(){
     if(lento) return;
     const colores=['#fadc09','#0b8937','#d8171f','#fff7e0','#ffffff','#fadc09'];
-    const n=innerWidth<600?60:100;
+    const movil=innerWidth<600;
+    const nConf=movil?50:80, nGorros=movil?30:45, n=nConf+nGorros;
+    /* zona del diploma: las birretas caen solo sobre su ancho */
+    const r=papel.getBoundingClientRect();
+    const izq=Math.max(0,r.left), ancho=Math.max(80,Math.min(innerWidth,r.right)-izq);
     for(let i=0;i<n;i++){
       const c=document.createElement('span');
       c.className='conf';
-      const w=5+Math.random()*7, gorro=i%14===0;
+      const w=5+Math.random()*7, gorro=i>=nConf;
       if(gorro){
-        c.innerHTML='<svg width="26" height="20" viewBox="0 0 26 20"><path d="M13 1 25 6 13 11 1 6z" fill="#053d1b" stroke="#fadc09" stroke-width=".8"/><path d="M6 9v4c0 2 3 4 7 4s7-2 7-4V9l-7 3z" fill="#032913"/><path d="M22 7v6" stroke="#fadc09"/></svg>';
+        const t=Math.round(22+Math.random()*22);
+        c.innerHTML='<svg width="'+t+'" height="'+Math.round(t*.77)+'" viewBox="0 0 26 20"><path d="M13 1 25 6 13 11 1 6z" fill="#053d1b" stroke="#fadc09" stroke-width=".8"/><path d="M6 9v4c0 2 3 4 7 4s7-2 7-4V9l-7 3z" fill="#032913"/><path d="M22 7v6" stroke="#fadc09"/><circle cx="22" cy="13.5" r="1.2" fill="#fadc09"/></svg>';
+        c.style.left=(izq+Math.random()*(ancho-t))+'px';
+        c.style.setProperty('--dx',(Math.random()*120-60)+'px');
+        c.style.setProperty('--r',(Math.random()*540-270)+'deg');
+        c.style.animationDuration=(4+Math.random()*3.5)+'s';
+        c.style.animationDelay=(Math.random()*3)+'s';
+        document.body.appendChild(c);
+        c.addEventListener('animationend',()=>c.remove());
+        continue;
       }else{
         c.style.width=w+'px';c.style.height=(w*(Math.random()<.5?.45:1.6))+'px';
         c.style.background=colores[i%colores.length];c.style.borderRadius=Math.random()<.3?'50%':'1px';
@@ -352,6 +365,7 @@ body.abierto #musica.hay{display:grid}
         body.classList.add('listo');
         papel.setAttribute('tabindex','-1');papel.focus({preventScroll:true});
         confeti();
+        if(!lento) setInterval(()=>{if(!document.hidden) confeti()},15000);
         observar();
       },lento?0:2650);
     },retraso);
